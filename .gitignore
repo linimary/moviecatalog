@@ -10,6 +10,9 @@ venv/
 # SQLite database files
 *.db
 
+# SQLite database
+/data/*.db
+
 # Environment variables
 .env
 
