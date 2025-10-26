@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# SQLite database files
+*.db
+
+# Environment variables
+.env
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Python packaging
+*.egg-info/
+dist/
+build/
