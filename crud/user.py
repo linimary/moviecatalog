@@ -1,19 +1,53 @@
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from model.user import User
+
+from exception.AlreadyExistsException import AlreadyExistsException
+from model import user as user_model, User
 from schema.user import UserCreate
 
 
-def create_user(db: Session, user_in: UserCreate) -> User:
-    user = User(username=user_in.username, email=user_in.email)
-    db.add(user)
+def get_users(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(user_model.User).offset(skip).limit(limit).all()
+
+
+def get_user(db: Session, user_id: int):
+    return db.query(user_model.User).filter(user_model.User.id == user_id).first()
+
+
+def create_user(db: Session, user_in: UserCreate):
+    existing_user = db.query(User).filter(
+        or_(User.username == user_in.username, User.email == user_in.email)
+    ).first()
+
+    if existing_user:
+        raise AlreadyExistsException("User")
+
+    db_user = user_model.User(
+        username=user_in.username,
+        email=user_in.email,
+        full_name=user_in.full_name
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+
+def update_user(db: Session, user_id: int, update_data: dict):
+    user = get_user(db, user_id)
+    if not user:
+        return None
+    for key, value in update_data.items():
+        setattr(user, key, value)
     db.commit()
     db.refresh(user)
     return user
 
 
-def get_user(db: Session, user_id: int) -> User | None:
-    return db.query(User).filter(User.id == user_id).first()
-
-
-def get_users(db: Session, skip: int = 0, limit: int = 100) -> list[User]:
-    return db.query(User).offset(skip).limit(limit).all()
+def delete_user(db: Session, user_id: int):
+    user = get_user(db, user_id)
+    if not user:
+        return None
+    db.delete(user)
+    db.commit()
+    return user
