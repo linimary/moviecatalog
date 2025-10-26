@@ -1,5 +1,5 @@
 from database import Base, engine
-import model.user
+from model import user, movie, actor, review
 
 def init_db():
     Base.metadata.create_all(bind=engine)
