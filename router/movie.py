@@ -9,12 +9,12 @@ from database import get_db
 router = APIRouter(prefix="/movies", tags=["Movies"])
 
 
-@router.post("/", response_model=MovieRead)
+@router.post("", response_model=MovieRead)
 def create_movie(movie_in: MovieCreate, db: Session = Depends(get_db)):
     return crud_movie.create_movie(db, movie_in)
 
 
-@router.get("/", response_model=List[MovieRead])
+@router.get("", response_model=List[MovieRead])
 def list_movies(genre: str = None, release_year: int = None, db: Session = Depends(get_db)):
     return crud_movie.get_movies(db, genre=genre, release_year=release_year)
 
@@ -69,5 +69,5 @@ def add_actor_to_movie(movie_id: int, actor_id: int, db: Session = Depends(get_d
     if not movie or not actor:
         raise HTTPException(status_code=404, detail="Movie or Actor not found")
 
-    crud_movie.add_actor(db, movie, actor)
+    crud_movie.add_actor_to_movie(db, movie, actor)
     return {"detail": "Actor associated with movie"}
