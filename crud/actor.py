@@ -1,4 +1,4 @@
-from sqlalchemy import or_
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
 from exception.AlreadyExistsException import AlreadyExistsException
@@ -9,7 +9,7 @@ from schema.actor import ActorCreate
 
 def create_actor(db: Session, actor_in: ActorCreate):
     existing_actor = db.query(actor_model.Actor).filter(
-        or_(
+        and_(
             actor_model.Actor.name == actor_in.name,
             actor_model.Actor.birthdate == actor_in.birthdate
         )
