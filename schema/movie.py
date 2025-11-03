@@ -1,32 +1,3 @@
-# from pydantic import BaseModel
-# from typing import List, Optional
-#
-# from schema.actor import ActorRead
-#
-#
-# class MovieBase(BaseModel):
-#     title: str
-#     release_year: Optional[int] = None
-#     genre: Optional[str] = None
-#
-#
-# class MovieCreate(MovieBase):
-#     pass
-#
-#
-# class MovieRead(MovieBase):
-#     id: int
-#     actors: List["ActorRead"] = []
-#
-#     class Config:
-#         from_attributes = True
-#
-#
-# class MovieUpdate(BaseModel):
-#     title: str | None = None
-#     release_year: int | None = None
-#     genre: str | None = None
-
 from __future__ import annotations
 from pydantic import BaseModel
 from typing import List, Optional
@@ -44,7 +15,7 @@ class MovieCreate(MovieBase):
 
 class MovieRead(MovieBase):
     id: int
-    actors: List["ActorRead"] = []
+    actors: Optional[List["ActorInMovie"]] = None
 
     class Config:
         from_attributes = True
@@ -56,6 +27,14 @@ class MovieUpdate(BaseModel):
     genre: str | None = None
 
 
-from schema.actor import ActorRead
+class MovieInActor(BaseModel):
+    id: int
+    title: str
+
+    class Config:
+        from_attributes = True
+
+
+from schema.actor import ActorInMovie
 
 MovieRead.model_rebuild()

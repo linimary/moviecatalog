@@ -1,11 +1,31 @@
+from typing import List
+
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
+
+from exception.AlreadyExistsException import AlreadyExistsException
+from exception.NotFoundException import NotFoundException
 from model import movie as movie_model, actor as actor_model
 from schema.movie import MovieCreate
-from typing import List
 
 
 def create_movie(db: Session, movie_in: MovieCreate):
-    db_movie = movie_model.Movie(**movie_in.dict())
+    existing_movie = db.query(movie_model.Movie).filter(
+        and_(
+            movie_model.Movie.title == movie_in.title,
+            movie_model.Movie.release_year == movie_in.release_year
+        )
+    ).first()
+
+    if existing_movie:
+        raise AlreadyExistsException("Movie")
+
+    db_movie = movie_model.Movie(
+        title=movie_in.title,
+        genre=movie_in.genre,
+        release_year=movie_in.release_year
+    )
+
     db.add(db_movie)
     db.commit()
     db.refresh(db_movie)
@@ -14,27 +34,33 @@ def create_movie(db: Session, movie_in: MovieCreate):
 
 def get_movies(db: Session, skip: int = 0, limit: int = 100, genre: str = None, release_year: int = None) -> List[
     movie_model.Movie]:
-    query = db.query(movie_model.Movie)
+    filters = []
+
     if genre:
-        query = query.filter(movie_model.Movie.genre == genre)
+        filters.append(movie_model.Movie.genre == genre)
+
     if release_year:
-        query = query.filter(movie_model.Movie.release_year == release_year)
+        filters.append(movie_model.Movie.release_year == release_year)
+
+    query = db.query(movie_model.Movie).filter(*filters)
     return query.offset(skip).limit(limit).all()
 
 
 def get_movie(db: Session, movie_id: int):
-    movie = db.query(movie_model.Movie).filter(movie_model.Movie.id == movie_id).first()
+    movie = db.query(movie_model.Movie).get(movie_id)
+
     if not movie:
-        raise ValueError(f"Movie with id {movie_id} not found")
+        raise NotFoundException("Movie", movie_id)
+
     return movie
 
 
 def update_movie(db: Session, movie_id: int, update_data: dict):
     movie = get_movie(db, movie_id)
-    if not movie:
-        return None
+
     for key, value in update_data.items():
         setattr(movie, key, value)
+
     db.commit()
     db.refresh(movie)
     return movie
@@ -42,8 +68,6 @@ def update_movie(db: Session, movie_id: int, update_data: dict):
 
 def delete_movie(db: Session, movie_id: int):
     movie = get_movie(db, movie_id)
-    if not movie:
-        return None
     db.delete(movie)
     db.commit()
     return movie
@@ -58,8 +82,9 @@ def add_actor_to_movie(db: Session, movie, actor):
 
 
 def get_movies_by_actor(db: Session, actor_id: int):
-    actor = db.query(actor_model.Actor).filter(actor_model.Actor.id == actor_id).first()
+    actor = db.query(actor_model.Actor).get(actor_id)
+
     if not actor:
-        raise ValueError(f"Actor with id {actor_id} not found")
+        raise NotFoundException("Actor", actor_id)
 
     return actor.movies

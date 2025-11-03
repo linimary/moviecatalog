@@ -32,6 +32,6 @@ def update_actor(actor_id: int, actor_in: ActorUpdate, db: Session = Depends(get
     return crud_actor.update_actor(db, actor_id, update_data)
 
 
-@router.delete("/{actor_id}", response_model=ActorRead)
+@router.delete("/{actor_id}", status_code=204)
 def delete_actor(actor_id: int, db: Session = Depends(get_db)):
     return crud_actor.delete_actor(db, actor_id)

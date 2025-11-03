@@ -24,7 +24,7 @@ class ActorCreate(ActorBase):
 
 class ActorRead(ActorBase):
     id: int
-    movies: List["MovieRead"] = []
+    movies: List["MovieInActor"] = []
 
     class Config:
         from_attributes = True
@@ -35,6 +35,14 @@ class ActorUpdate(BaseModel):
     birthdate: date | None = None
 
 
-from schema.movie import MovieRead
+class ActorInMovie(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        from_attributes = True
+
+
+from schema.movie import MovieInActor
 
 ActorRead.model_rebuild()
