@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from typing import List
-from schema.movie import MovieCreate, MovieRead, MovieUpdate
-from crud import movie as crud_movie
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
 from crud import actor as crud_actor
+from crud import movie as crud_movie
 from database import get_db
+from schema.movie import MovieCreate, MovieRead, MovieUpdate
+from schema.review import ReviewRead
 
 router = APIRouter(prefix="/movies", tags=["Movies"])
 
@@ -48,3 +51,11 @@ def add_actor_to_movie(movie_id: int, actor_id: int, db: Session = Depends(get_d
 
     crud_movie.add_actor_to_movie(db, movie, actor)
     return {"detail": "Actor associated with movie"}
+
+
+@router.get("/{movie_id}/reviews", response_model=List[ReviewRead])
+def get_reviews_for_movie(
+        movie_id: int,
+        db: Session = Depends(get_db)
+):
+    return crud_movie.get_reviews_for_movie(db, movie_id)

@@ -10,12 +10,12 @@ from schema.actor import ActorCreate, ActorRead, ActorUpdate
 router = APIRouter(prefix="/actors", tags=["Actors"])
 
 
-@router.post("/", response_model=ActorRead)
+@router.post("", response_model=ActorRead)
 def create_actor(actor_in: ActorCreate, db: Session = Depends(get_db)):
     return crud_actor.create_actor(db, actor_in)
 
 
-@router.get("/", response_model=List[ActorRead])
+@router.get("", response_model=List[ActorRead])
 def list_actors(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud_actor.get_actors(db, skip=skip, limit=limit)
 

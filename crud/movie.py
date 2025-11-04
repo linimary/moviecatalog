@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from exception.AlreadyExistsException import AlreadyExistsException
 from exception.NotFoundException import NotFoundException
-from model import movie as movie_model, actor as actor_model
+from model import movie as movie_model, actor as actor_model, review as review_model
 from schema.movie import MovieCreate
 
 
@@ -88,3 +88,12 @@ def get_movies_by_actor(db: Session, actor_id: int):
         raise NotFoundException("Actor", actor_id)
 
     return actor.movies
+
+
+def get_reviews_for_movie(db: Session, movie_id: int) -> List['review_model.Review']:
+    movie = db.query(movie_model.Movie).get(movie_id)
+
+    if not movie:
+        raise NotFoundException("Movie", movie_id)
+
+    return db.query(review_model.Review).filter(review_model.Review.movie_id == movie_id).all()

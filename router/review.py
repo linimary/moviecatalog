@@ -34,21 +34,3 @@ def update_review(review_id: int, review_in: ReviewUpdate, db: Session = Depends
 @router.delete("/{review_id}", status_code=204)
 def delete_review(review_id: int, db: Session = Depends(get_db)):
     return crud_review.delete_review(db, review_id)
-
-
-@router.post("/movie/{movie_id}/user/{user_id}", response_model=ReviewRead)
-def create_review_for_movie(
-        movie_id: int,
-        user_id: int,
-        review_in: ReviewCreate,
-        db: Session = Depends(get_db)
-):
-    return crud_review.create_review_for_movie(db, review_in, movie_id, user_id)
-
-
-@router.get("/movie/{movie_id}/reviews", response_model=List[ReviewRead])
-def get_reviews_for_movie(
-        movie_id: int,
-        db: Session = Depends(get_db)
-):
-    return crud_review.get_reviews_for_movie(db, movie_id)
