@@ -1,6 +1,7 @@
 # Movie Catalog API
 
-A RESTful API for managing a movie catalog, including users, movies, actors, and reviews. Built with FastAPI, SQLAlchemy (SQLite), and Pydantic.
+A RESTful API for managing a movie catalog, including users, movies, actors, and reviews. Built with FastAPI,
+SQLAlchemy (SQLite), and Pydantic.
 
 ## Features
 
@@ -26,14 +27,20 @@ A RESTful API for managing a movie catalog, including users, movies, actors, and
 
 ### 1. Clone the repository
 
+**Using HTTPS:**
+
 ```bash
-# Using HTTPS
 git clone https://git.fmi.uni-plovdiv.bg/stu2201262025/moviecatalog.git
 
-# Or using SSH
+cd moviecatalog
+```
+
+**Using SSH:**
+
+```bash
 git clone git@git.fmi.uni-plovdiv.bg:stu2201262025/moviecatalog.git
 
-cd MovieCatalog
+cd moviecatalog
 ```
 
 ### 2. Create a virtual environment
@@ -45,11 +52,13 @@ python -m venv venv
 ### 3. Activate the virtual environment
 
 **On Windows:**
+
 ```bash
 venv\Scripts\activate
 ```
 
 **On macOS/Linux:**
+
 ```bash
 source venv/bin/activate
 ```
@@ -64,11 +73,12 @@ pip install -r requirements.txt
 
 ```bash
 uvicorn main:app --reload
+```
 
-# Or
+**Or**
 
+```bash
 python main.py
-
 ```
 
 The API will be available at `http://127.0.0.1:8000`.
@@ -76,12 +86,14 @@ The API will be available at `http://127.0.0.1:8000`.
 ## API Documentation
 
 Interactive docs available at:
+
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
 
 ## Environment Variables
 
 - No special environment variables required for local development.
+- To use your own database, create a `.env` file and set `DATABASE_URL`.
 
 ## Database
 
