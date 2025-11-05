@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import pydantic
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import List
 from datetime import date
+
+from utils.validators import trim_strings, validate_past_date
 
 
 class ActorBase(BaseModel):
@@ -13,9 +15,11 @@ class ActorBase(BaseModel):
     @pydantic.field_validator("birthdate")
     @classmethod
     def birthdate_must_be_in_past(cls, v):
-        if v >= date.today():
-            raise ValueError("Birthdate must be in the past")
-        return v
+        return validate_past_date(v, "Birthdate")
+
+    @model_validator(mode="before")
+    def trim_strings_validator(cls, values):
+        return trim_strings(values)
 
 
 class ActorCreate(ActorBase):

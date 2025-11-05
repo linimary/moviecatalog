@@ -1,10 +1,16 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, root_validator, model_validator
 from typing import Optional
+
+from utils.validators import trim_strings
 
 
 class ReviewBase(BaseModel):
-    rating: Optional[float] = None
+    rating: Optional[float] = Field(None, le=5)
     comment: Optional[str] = None
+
+    @model_validator(mode="before")
+    def trim_strings_validator(cls, values):
+        return trim_strings(values)
 
 
 class ReviewCreate(ReviewBase):

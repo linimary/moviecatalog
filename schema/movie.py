@@ -1,12 +1,18 @@
 from __future__ import annotations
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import List, Optional
+
+from utils.validators import trim_strings
 
 
 class MovieBase(BaseModel):
     title: str
     release_year: Optional[int] = None
     genre: Optional[str] = None
+
+    @model_validator(mode="before")
+    def trim_strings_validator(cls, values):
+        return trim_strings(values)
 
 
 class MovieCreate(MovieBase):

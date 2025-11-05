@@ -5,9 +5,14 @@ from exception.AlreadyExistsException import AlreadyExistsException
 from exception.NotFoundException import NotFoundException
 from model import review as review_model
 from schema.review import ReviewCreate
+from crud.movie import get_movie
+from crud.user import get_user
 
 
 def create_review(db: Session, review_in: ReviewCreate):
+    get_user(db, review_in.user_id)
+    get_movie(db, review_in.movie_id)
+
     existing_review = db.query(review_model.Review).filter(
         and_(
             review_model.Review.user_id == review_in.user_id,
@@ -20,7 +25,7 @@ def create_review(db: Session, review_in: ReviewCreate):
     if existing_review:
         raise AlreadyExistsException("Review")
 
-    db_review = review_model.Review(**review_in.dict())
+    db_review = review_model.Review(**review_in.model_dump())
     db.add(db_review)
     db.commit()
     db.refresh(db_review)
