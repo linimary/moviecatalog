@@ -1,2 +1,6 @@
 EMAIL_FIELD = "email"
+BIRTHDATE_FIELD = "Birthdate"
 USER_ENTITY = "User"
+MOVIE_ENTITY = "Movie"
+ACTOR_ENTITY = "Actor"
+REVIEW_ENTITY = "Review"

@@ -5,6 +5,7 @@ from pydantic import BaseModel, model_validator
 from typing import List
 from datetime import date
 
+from core.constants import BIRTHDATE_FIELD
 from utils.validators import trim_strings, validate_past_date
 
 
@@ -15,7 +16,7 @@ class ActorBase(BaseModel):
     @pydantic.field_validator("birthdate")
     @classmethod
     def birthdate_must_be_in_past(cls, v):
-        return validate_past_date(v, "Birthdate")
+        return validate_past_date(v, BIRTHDATE_FIELD)
 
     @model_validator(mode="before")
     def trim_strings_validator(cls, values):
@@ -37,6 +38,11 @@ class ActorRead(ActorBase):
 class ActorUpdate(BaseModel):
     name: str | None = None
     birthdate: date | None = None
+
+    @pydantic.field_validator("birthdate")
+    @classmethod
+    def birthdate_must_be_in_past(cls, v):
+        return validate_past_date(v, BIRTHDATE_FIELD)
 
 
 class ActorInMovie(BaseModel):

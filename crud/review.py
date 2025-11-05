@@ -1,6 +1,7 @@
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
+from core.constants import REVIEW_ENTITY
 from exception.AlreadyExistsException import AlreadyExistsException
 from exception.NotFoundException import NotFoundException
 from model import review as review_model
@@ -23,7 +24,7 @@ def create_review(db: Session, review_in: ReviewCreate):
     ).first()
 
     if existing_review:
-        raise AlreadyExistsException("Review")
+        raise AlreadyExistsException(REVIEW_ENTITY)
 
     db_review = review_model.Review(**review_in.model_dump())
     db.add(db_review)
@@ -40,7 +41,7 @@ def get_review(db: Session, review_id: int):
     review = db.query(review_model.Review).get(review_id)
 
     if not review:
-        raise NotFoundException("Review", review_id)
+        raise NotFoundException(REVIEW_ENTITY, review_id)
 
     return review
 

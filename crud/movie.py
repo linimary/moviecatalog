@@ -3,6 +3,7 @@ from typing import List
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
+from core.constants import MOVIE_ENTITY, ACTOR_ENTITY
 from exception.AlreadyExistsException import AlreadyExistsException
 from exception.NotFoundException import NotFoundException
 from model import movie as movie_model, actor as actor_model, review as review_model
@@ -18,7 +19,7 @@ def create_movie(db: Session, movie_in: MovieCreate):
     ).first()
 
     if existing_movie:
-        raise AlreadyExistsException("Movie")
+        raise AlreadyExistsException(MOVIE_ENTITY)
 
     db_movie = movie_model.Movie(
         title=movie_in.title,
@@ -50,7 +51,7 @@ def get_movie(db: Session, movie_id: int):
     movie = db.query(movie_model.Movie).get(movie_id)
 
     if not movie:
-        raise NotFoundException("Movie", movie_id)
+        raise NotFoundException(MOVIE_ENTITY, movie_id)
 
     return movie
 
@@ -85,7 +86,7 @@ def get_movies_by_actor(db: Session, actor_id: int):
     actor = db.query(actor_model.Actor).get(actor_id)
 
     if not actor:
-        raise NotFoundException("Actor", actor_id)
+        raise NotFoundException(ACTOR_ENTITY, actor_id)
 
     return actor.movies
 
@@ -94,6 +95,6 @@ def get_reviews_for_movie(db: Session, movie_id: int) -> List['review_model.Revi
     movie = db.query(movie_model.Movie).get(movie_id)
 
     if not movie:
-        raise NotFoundException("Movie", movie_id)
+        raise NotFoundException(MOVIE_ENTITY, movie_id)
 
     return db.query(review_model.Review).filter(review_model.Review.movie_id == movie_id).all()

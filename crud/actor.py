@@ -1,6 +1,7 @@
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
+from core.constants import ACTOR_ENTITY
 from exception.AlreadyExistsException import AlreadyExistsException
 from exception.NotFoundException import NotFoundException
 from model import actor as actor_model
@@ -16,7 +17,7 @@ def create_actor(db: Session, actor_in: ActorCreate):
     ).first()
 
     if existing_actor:
-        raise AlreadyExistsException("Actor")
+        raise AlreadyExistsException(ACTOR_ENTITY)
 
     db_actor = actor_model.Actor(
         name=actor_in.name,
@@ -37,7 +38,7 @@ def get_actor(db: Session, actor_id: int):
     actor = db.query(actor_model.Actor).get(actor_id)
 
     if not actor:
-        raise NotFoundException("Actor", actor_id)
+        raise NotFoundException(ACTOR_ENTITY, actor_id)
 
     return actor
 
