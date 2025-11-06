@@ -71,6 +71,7 @@ def update_movie(db: Session, movie_id: int, update_data: dict):
 
 def delete_movie(db: Session, movie_id: int):
     movie = get_movie(db, movie_id)
+    db.query(review_model.Review).filter(review_model.Review.movie_id == movie_id).delete()
     db.delete(movie)
     db.commit()
     return movie
