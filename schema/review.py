@@ -2,15 +2,18 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, model_validator
 
-from utils.validators import trim_strings
+from core.constants import RATING_FIELD
+from utils.validators import trim_strings, round_to_half
 
 
 class ReviewBase(BaseModel):
-    rating: Optional[float] = Field(None, le=5)
+    rating: float = Field(..., ge=1, le=5)
     comment: Optional[str] = None
 
     @model_validator(mode="before")
     def trim_strings_validator(cls, values):
+        if isinstance(values, dict) and RATING_FIELD in values:
+            values[RATING_FIELD] = round_to_half(float(values[RATING_FIELD]))
         return trim_strings(values)
 
 
@@ -29,5 +32,11 @@ class ReviewRead(ReviewBase):
 
 
 class ReviewUpdate(BaseModel):
-    rating: Optional[float] = Field(None, le=5)
+    rating: Optional[float] = Field(..., ge=1, le=5)
     comment: Optional[str] = None
+
+    @model_validator(mode="before")
+    def trim_strings_validator(cls, values):
+        if isinstance(values, dict) and RATING_FIELD in values:
+            values[RATING_FIELD] = round_to_half(float(values[RATING_FIELD]))
+        return trim_strings(values)
